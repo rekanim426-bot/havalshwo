@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEVAL</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07070a">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07070a;color:#fff;font-family:system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit;border:0;background:none}
+input{width:100%;background:#1d1d22;border-radius:12px;padding:13px;margin:6px 0}
+.red{display:block;width:100%;background:#f0142f;border-radius:24px;padding:13px;margin:8px 0;font-weight:700}
+.flag{height:6px;background:linear-gradient(#e31b23 33%,#fff 33% 66%,#1a9e3f 66%)}
+.full{position:fixed;inset:0;z-index:5;background:linear-gradient(#10102a,#07070a 45%,#4a0610);display:flex;flex-direction:column;justify-content:center;padding:28px;text-align:center}
+.logo{width:170px;margin:auto;display:block}
+h1{font-style:italic;font-size:44px}
+.page{position:fixed;inset:0 0 64px;overflow-y:auto}
+header{display:flex;justify-content:space-between;padding:16px;font:italic 800 24px system-ui}
+.tabs{display:flex;gap:6px;padding:0 10px 10px}
+.tabs button{padding:7px 14px;border-radius:20px}
+.on{background:#f0142f}
+.post{border-top:1px solid #222;padding:12px 0}
+.who,.text,.acts{padding:4px 14px}
+.post>img,.post>video{width:100%;max-height:70vh;object-fit:cover}
+.acts{display:flex;gap:22px;padding-top:10px}
+.com{padding:4px 14px;color:#ccc;font-size:14px}
+#reels{scroll-snap-type:y mandatory;background:#000}
+.reel{height:100%;position:relative;scroll-snap-align:start}
+.reel>video,.reel>img{width:100%;height:100%;object-fit:cover}
+.reel .acts{position:absolute;right:0;bottom:80px;flex-direction:column;text-align:center;text-shadow:0 0 4px #000}
+.reel .who,.reel .text{position:absolute;bottom:34px;text-shadow:0 0 4px #000}
+.reel .text{bottom:8px}
+#profile{text-align:center}
+.av{width:110px;height:110px;border-radius:50%;margin:20px auto 10px;border:3px solid #f0142f;display:grid;place-items:center;font-size:48px;background:#1d1d22}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+#grid>*{width:100%;aspect-ratio:1;object-fit:cover;background:#1d1d22;overflow:hidden}
+nav{position:fixed;bottom:0;left:0;right:0;height:64px;display:flex;background:#07070a;border-top:1px solid #222}
+nav button{flex:1;font-size:12px}
+nav button.sel{color:#f0142f}
+nav .plus{flex:0 0 52px;height:42px;margin:10px;background:#f0142f;border-radius:21px;font-size:28px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 14px;text-align:left}
+.pic{width:56px;height:56px;flex:none;border-radius:50%;object-fit:cover;background:#1d1d22;display:grid;place-items:center;font-size:22px;border:2px solid #f0142f}
+.st{display:flex;gap:12px;overflow-x:auto;padding:0 12px 10px;text-align:center;font-size:12px}
+.layer{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column}
+.layer>img,.layer>video{width:100%;flex:1;min-height:0;object-fit:contain}
+#msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.m{background:#1d1d22;border-radius:14px;padding:9px 13px;max-width:80%;align-self:flex-start}
+.m.me{background:#f0142f;align-self:flex-end}
+.fl{padding:4px 12px;border-radius:14px;background:#f0142f;font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="splash" class="full" style="z-index:9"><h1>HEVAL</h1><h2>هەڤاڵ</h2><p>Welcome...</p><br><div class="flag"></div></div>
+<div id="story" class="layer" hidden></div>
+<div id="room" class="layer" hidden><div class="row"><button id="back">⬅️</button><b id="peer"></b></div><div id="msgs"></div><div class="row"><input id="msg" dir="auto" placeholder="Message"><button id="go">➤</button></div></div>
+<div id="login" class="full">
+<svg class="logo" viewBox="0 0 200 160">
+<path d="M55 15h35l-8 50h35l8-50h35l-22 135H103l9-55H77l-9 55H33z" fill="#fff"/>
+<path d="M5 125Q60 55 160 62L155 78Q70 70 5 125" fill="#e31b23"/>
+<path d="M12 122Q70 72 155 78L152 90Q80 80 12 122" fill="#ffd200"/>
+<path fill="#ffd200" d="M160 40l7 17 16-9-8 17 19 6-19 6 8 17-16-9-7 17-7-17-16 9 8-17-19-6 19-6-8-17 16 9z"/>
+</svg>
+<h1>HEVAL</h1>
+<p dir="rtl">پەیوەندیێن باشتر، کۆمەلگەهەکا جوانتر ❤️</p><br>
+<input id="email" type="email" placeholder="ئیمەیل">
+<input id="pass" type="password" placeholder="پاسوۆرد">
+<button class="red" id="in">چوونە ژوور</button>
+<button id="up">چێکرنا هەژمارێ</button>
+</div>
+
+<main id="home" class="page">
+<div class="flag"></div>
+<header>HEVAL</header>
+<input id="stFile" type="file" accept="image/*,video/*" hidden>
+<div class="tabs"><button class="on" data-t="new">For You</button><button data-t="following">Following</button><button data-t="top">Popular</button><button data-t="kurd">Kurdistan</button></div>
+<div id="stories" class="st"></div>
+<div id="feed"></div>
+</main>
+
+<main id="reels" class="page" hidden></main>
+
+<main id="chats" class="page" hidden><header>Chats</header><div style="padding:0 12px"><input id="find" placeholder="Search..."></div><div id="people"></div></main>
+
+<main id="add" class="page" hidden style="padding:20px">
+<h2>New post</h2>
+<input id="file" type="file" accept="image/*,video/*">
+<input id="caption" placeholder="تە چ د دلی دایە؟" dir="auto">
+<button class="red" id="send">Share</button>
+</main>
+
+<main id="profile" class="page" hidden>
+<div class="flag"></div>
+<button class="av" id="av">👤</button><input id="avFile" type="file" accept="image/*" hidden>
+<div style="padding:0 16px">
+<h3 id="handle"></h3>
+<p><b id="count">0</b> Posts · <b id="fers">0</b> Followers · <b id="fing">0</b> Following</p>
+<input id="name" placeholder="ناڤێ تە" dir="auto">
+<button class="red" id="save">Save name</button>
+<button id="out" style="padding:10px">Log out</button>
+</div>
+<div class="tabs"><button id="mineBtn" class="fl">▦ Posts</button><button id="savedBtn">🔖 Saved</button></div>
+<div id="grid"></div>
+</main>
+
+<nav>
+<button data-p="home" class="sel">🏠<br>Home</button>
+<button data-p="reels">▶️<br>Reels</button>
+<button data-p="add" class="plus">+</button>
+<button data-p="chats">💬<br>Chat</button>
+<button data-p="profile">👤<br>Profile</button>
+</nav>
+
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/10.12.0/firebase-";
+const {initializeApp}=await import(V+"app.js");
+const A=await import(V+"auth.js");
+const F=await import(V+"firestore.js");
+
+// ژ Cloudinary (بۆ وێنە و ڤیدیۆیان)
+const CLOUD="CLOUD_NAME", PRESET="PRESET_NAME";
+
+const app=initializeApp({apiKey:"AIzaSyBlr79tel_7Kjc_MdEVLwAKKRCXFVeu7H4",authDomain:"havalshow.firebaseapp.com",projectId:"havalshow"});
+const auth=A.getAuth(app), db=F.getFirestore(app);
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>Object.assign(document.createElement(tag),{className:cls||"",textContent:text??""});
+const fail=e=>alert(e.code||e.message);
+let posts=[], me, stopPosts, subs=[], tab="new", page="home";
+const likes={};
+let people={}, follows=[], saved=[], stories=[], showSaved=false, peer, stopChat, extra=[];
+const following=id=>follows.some(f=>f.from===me.uid&&f.to===id);
+function pic(id){const u=people[id]||{};const e=el(u.photo?"img":"div","pic",u.photo?"":"👤");if(u.photo)e.src=u.photo;return e}
+async function upload(f){
+  const d=new FormData();d.append("file",f);d.append("upload_preset",PRESET);
+  const r=await(await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/auto/upload`,{method:"POST",body:d})).json();
+  if(r.error) throw r.error;
+  return r;
+}
+function viewStory(x){
+  const m=el(x.type==="video"?"video":"img");m.src=x.url;m.autoplay=m.playsInline=true;
+  const c=el("button","red","✕ "+x.name);c.onclick=()=>{$("story").replaceChildren();$("story").hidden=true};
+  $("story").replaceChildren(c,m);$("story").hidden=false;
+}
+function drawStories(){
+  const add=el("button","","");add.append(el("div","pic","＋"),el("div","","Add Story"));add.onclick=()=>$("stFile").click();
+  const day=Date.now()-864e5;
+  $("stories").replaceChildren(add,...stories.filter(x=>!x.time||x.time.toMillis()>day).map(x=>{
+    const b=el("button");b.append(pic(x.userId),el("div","",x.name));b.onclick=()=>viewStory(x);return b}));
+}
+function drawPeople(){
+  const q=$("find").value.toLowerCase();
+  $("people").replaceChildren(...Object.entries(people).filter(([id,u])=>id!==me.uid&&(u.name||"").toLowerCase().includes(q)).map(([id,u])=>{
+    const row=el("div","row"),n=el("b","",u.name),f=el("button","fl",following(id)?"Following":"Follow");
+    n.style.flex=1;n.onclick=()=>openChat(id);
+    f.onclick=()=>toggleFollow(id);
+    const c=el("button","","💬");c.onclick=()=>openChat(id);
+    row.append(pic(id),n,f,c);return row}));
+}
+function toggleFollow(id){
+  const d=F.doc(db,"follows",me.uid+"_"+id);
+  (following(id)?F.deleteDoc(d):F.setDoc(d,{from:me.uid,to:id})).catch(fail);
+}
+const chatCol=()=>F.collection(db,"chats",[me.uid,peer].sort().join("_"),"messages");
+function openChat(id){
+  peer=id;$("peer").textContent=people[id].name;$("room").hidden=false;$("msgs").replaceChildren();
+  stopChat?.();
+  stopChat=F.onSnapshot(F.query(chatCol(),F.orderBy("time","desc"),F.limit(60)),s=>{
+    $("msgs").replaceChildren(...s.docs.reverse().map(d=>{const m=el("div",d.data().userId===me.uid?"m me":"m",d.data().text);m.dir="auto";return m}));
+    $("msgs").scrollTop=1e9},fail);
+}
+function closeChat(){stopChat?.();stopChat=null;$("room").hidden=true}
+$("back").onclick=closeChat;
+$("go").onclick=()=>{const t=$("msg").value.trim();if(!t)return;$("msg").value="";F.addDoc(chatCol(),{userId:me.uid,text:t,time:F.serverTimestamp()}).catch(fail)};
+$("find").oninput=drawPeople;
+$("av").onclick=()=>$("avFile").click();
+$("avFile").onchange=async()=>{const f=$("avFile").files[0];if(!f)return;try{const r=await upload(f);await F.setDoc(F.doc(db,"users",me.uid),{photo:r.secure_url},{merge:true})}catch(e){fail(e)}};
+$("stFile").onchange=async()=>{const f=$("stFile").files[0];if(!f)return;try{const r=await upload(f);await F.addDoc(F.collection(db,"stories"),{userId:me.uid,name:myName(),url:r.secure_url,type:r.resource_type,time:F.serverTimestamp()});alert("Story ✅")}catch(e){fail(e)}$("stFile").value=""};
+$("mineBtn").onclick=()=>{showSaved=false;$("mineBtn").className="fl";$("savedBtn").className="";draw()};
+$("savedBtn").onclick=()=>{showSaved=true;$("savedBtn").className="fl";$("mineBtn").className="";draw()};
+function listen(){
+  const all=(q,fn)=>extra.push(F.onSnapshot(q,s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));draw()},fail));
+  all(F.collection(db,"users"),l=>people=Object.fromEntries(l.map(u=>[u.id,u])));
+  all(F.collection(db,"follows"),l=>follows=l);
+  all(F.collection(db,"users",me.uid,"saved"),l=>saved=l.map(x=>x.id));
+  all(F.query(F.collection(db,"stories"),F.orderBy("time","desc"),F.limit(30)),l=>stories=l);
+}
+
+const eye=new IntersectionObserver(l=>l.forEach(x=>x.isIntersecting?x.target.play().catch(()=>{}):x.target.pause()),{threshold:.6});
+
+function media(p,mode){
+  if(!p.url) return el("div","text",p.text);
+  const m=el(p.type==="video"?"video":"img");
+  m.src=p.url;
+  if(p.type==="video"){
+    m.playsInline=m.loop=true;
+    if(mode==="reel"){m.muted=true;m.onclick=()=>m.muted=!m.muted;eye.observe(m)}
+    else if(mode!=="grid") m.controls=true;
+  }
+  return m;
+}
+
+function card(p,reel){
+  const box=el("article",reel?"reel":"post"), acts=el("div","acts");
+  const like=el("button"), com=el("button","","💬"), share=el("button","","↗️");
+  const list=likes[p.id]||[], mine=F.doc(db,"posts",p.id,"likes",me.uid);
+  like.dataset.like=p.id;
+  like.textContent=(list.includes(me.uid)?"❤️ ":"🤍 ")+list.length;
+  like.onclick=()=>((likes[p.id]||[]).includes(me.uid)?F.deleteDoc(mine):F.setDoc(mine,{})).catch(fail);
+  const comments=el("div");
+  let open=false;
+  com.onclick=()=>{
+    const t=prompt("کۆمێنتێ بنڤیسە (یان ڤالا بهێلە بۆ دیتنێ)");
+    if(t===null) return;
+    const c=F.collection(db,"posts",p.id,"comments");
+    if(t.trim()) F.addDoc(c,{userId:me.uid,name:myName(),text:t.trim()}).catch(fail);
+    if(reel){F.getDocs(c).then(s=>alert(s.docs.map(d=>d.data().name+": "+d.data().text).join("\n")||"چ کۆمێنت نینن"));return}
+    if(!open){open=true;subs.push(F.onSnapshot(c,s=>comments.replaceChildren(...s.docs.map(d=>el("div","com",d.data().name+": "+d.data().text)))))}
+  };
+  share.onclick=()=>navigator.share?navigator.share({text:p.text,url:p.url||undefined}).catch(()=>{}):prompt("Copy",p.url||p.text);
+  const mark=el("button","",saved.includes(p.id)?"🔖✅":"🔖");
+  mark.onclick=()=>{const d=F.doc(db,"users",me.uid,"saved",p.id);(saved.includes(p.id)?F.deleteDoc(d):F.setDoc(d,{})).catch(fail)};
+  acts.append(like,com,share,mark);
+  if(p.userId===me.uid){
+    const del=el("button","","🗑️");
+    del.onclick=()=>confirm("ژێببەم؟")&&F.deleteDoc(F.doc(db,"posts",p.id)).catch(fail);
+    acts.append(del);
+  }
+  const who=el("b","who","@"+p.name);
+  who.style.display="block";
+  const body=media(p,reel?"reel":"post");
+  if(p.userId!==me.uid){const f=el("button","fl",following(p.userId)?"✓":"+ Follow");f.style.marginLeft="10px";f.onclick=()=>toggleFollow(p.userId);who.append(f)}
+  box.append(who,body);
+  if(p.url){const t=el("div","text",p.text);t.dir="auto";box.append(t)}
+  box.append(acts);
+  if(!reel) box.append(comments);
+  return box;
+}
+
+const myName=()=>$("name").value.trim()||me.email.split("@")[0];
+
+function draw(){
+  subs.forEach(s=>s());subs=[];eye.disconnect();
+  let list=[...posts];
+  if(tab==="following") list=list.filter(p=>following(p.userId));
+  if(tab==="kurd") list=list.filter(p=>/kurd|کورد/i.test(p.text));
+  if(tab==="top") list.sort((a,b)=>(likes[b.id]?.length||0)-(likes[a.id]?.length||0));
+  $("feed").replaceChildren(...(page==="home"?list.map(p=>card(p)):[]));
+  $("reels").replaceChildren(...(page==="reels"?posts.filter(p=>p.type==="video").map(p=>card(p,true)):[]));
+  const mine=posts.filter(p=>p.userId===me.uid);
+  $("count").textContent=mine.length;
+  $("grid").replaceChildren(...(showSaved?posts.filter(p=>saved.includes(p.id)):mine).map(p=>media(p,"grid")));
+  $("handle").textContent="@"+myName();
+  $("fers").textContent=follows.filter(f=>f.to===me.uid).length;
+  $("fing").textContent=follows.filter(f=>f.from===me.uid).length;
+  $("av").replaceChildren(pic(me.uid));
+  drawStories();drawPeople();
+}
+
+const likeStops={};
+function watchLikes(id){
+  likeStops[id]=F.onSnapshot(F.collection(db,"posts",id,"likes"),s=>{
+    likes[id]=s.docs.map(d=>d.id);
+    document.querySelectorAll(`[data-like="${id}"]`).forEach(b=>b.textContent=(likes[id].includes(me.uid)?"❤️ ":"🤍 ")+likes[id].length);
+  });
+}
+
+function show(p){
+  page=p;
+  ["home","reels","chats","add","profile"].forEach(i=>$(i).hidden=i!==p);
+  document.querySelectorAll("nav [data-p]").forEach(b=>b.classList.toggle("sel",b.dataset.p===p&&p!=="add"));
+  draw();
+}
+document.querySelectorAll("nav [data-p]").forEach(b=>b.onclick=()=>show(b.dataset.p));
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  draw();
+});
+$("in").onclick=()=>A.signInWithEmailAndPassword(auth,$("email").value,$("pass").value).catch(fail);
+$("up").onclick=()=>A.createUserWithEmailAndPassword(auth,$("email").value,$("pass").value).catch(fail);
+$("out").onclick=()=>A.signOut(auth);
+$("save").onclick=()=>F.setDoc(F.doc(db,"users",me.uid),{name:myName()},{merge:true}).then(()=>{draw();alert("هاتە هەلگرتن ✅")}).catch(fail);
+
+$("send").onclick=async()=>{
+  const f=$("file").files[0], text=$("caption").value.trim();
+  if(!f&&!text) return;
+  $("send").disabled=true;$("send").textContent="چاڤەڕێ بە...";
+  try{
+    let url="",type="";
+    if(f){
+      const r=await upload(f);
+      url=r.secure_url;type=r.resource_type;
+    }
+    await F.addDoc(F.collection(db,"posts"),{userId:me.uid,name:myName(),text,url,type,time:F.serverTimestamp()});
+    $("file").value=$("caption").value="";
+    show("home");
+  }catch(e){fail(e)}
+  $("send").disabled=false;$("send").textContent="Share";
+};
+
+A.onAuthStateChanged(auth,async u=>{
+  me=u;
+  $("login").hidden=!!u;
+  stopPosts?.();
+  Object.values(likeStops).forEach(s=>s());
+  for(const k in likeStops) delete likeStops[k];
+  $("name").value="";
+  extra.forEach(x=>x());extra=[];closeChat();
+  setTimeout(()=>$("splash").hidden=true,1200);
+  if(!u) return;
+  const d=await F.getDoc(F.doc(db,"users",u.uid)).catch(fail);
+  if(d?.data()?.name) $("name").value=d.data().name;
+  else await F.setDoc(F.doc(db,"users",u.uid),{name:myName()},{merge:true}).catch(fail);
+  listen();
+  stopPosts=F.onSnapshot(F.query(F.collection(db,"posts"),F.orderBy("time","desc"),F.limit(40)),s=>{
+    posts=s.docs.map(x=>({id:x.id,...x.data()}));
+    posts.forEach(p=>likeStops[p.id]||watchLikes(p.id));
+    draw();
+  },fail);
+});
+</script>
+</body>
+</html>
